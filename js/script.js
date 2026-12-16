@@ -1,25 +1,24 @@
-    var wacgVar = 1/4.5;
+    var wacgVar = 4.5;
     var wacgTxt = "AA Normal"
     document.getElementById("wacgLevel").addEventListener("change", wLevelFunction);
     function wLevelFunction(){
         var wacg = document.getElementById("wacgLevel").value;
         if (wacg == "aaLevel-lg" ){
-            wacgVar = 1/3;
+            wacgVar = 3;
             wacgTxt = "AA Large";       
         }
         if (wacg == "aaLevel-sm" ){
-            wacgVar = 1/4.5;
+            wacgVar = 4.5;
             wacgTxt = "AA Normal";
         }
         if (wacg == "aaaLevel-lg"  ){
-            wacgVar = 1/4.5;
+            wacgVar = 4.5;
             wacgTxt = "AAA Large";
         }   
         if (wacg == "aaaLevel-sm"  ){
-            wacgVar = 1/7;
+            wacgVar = 7;
             wacgTxt = "AAA Normal";
         }   
-    return  wacgVar, wacgTxt;
     }
 // function from https://stackoverflow.com/a/5624139/3695983
 function hexToRgb(hex) {
@@ -60,11 +59,10 @@ function calculateRatio(cl1, cl2) {
   const color2luminance = luminance(color2rgb.r, color2rgb.g, color2rgb.b);
 
   // calculate the color contrast ratio
-  const ratio = color1luminance > color2luminance 
-  ? ((color2luminance + 0.05) / (color1luminance + 0.05))
-  : ((color1luminance + 0.05) / (color2luminance + 0.05));
- 
- if(ratio < wacgVar) {result='PASS';}else{ result= 'FAIL';}
+  const lighter = Math.max(color1luminance, color2luminance);
+  const darker = Math.min(color1luminance, color2luminance);
+  // round to 2 decimals as WCAG checkers do, so 4.499 is not shown as a pass
+  const ratio = Math.round(((lighter + 0.05) / (darker + 0.05)) * 100) / 100;
 
   return ratio;
 }
@@ -84,7 +82,8 @@ function myFunction() {
     var input = document.createElement('INPUT')
     var picker = new jscolor(input);
         picker.fromHSV(0, 0, 0);   
-    coloursContainer.appendChild(input);
+    rem.setAttribute("type", "button");
+    rem.setAttribute("aria-label", "Remove colour");
     rem.setAttribute("class", "removeBtn btn btn-danger");
     rem.setAttribute("onclick", "myRemove(this)");
     divInp.setAttribute("id", "color-"+x);
@@ -131,55 +130,46 @@ function hideBtn(dd){
 //---Check and create Colours Matrix---//
 function CheckFunc(){
     var arr = [];
-    html ="";
+    html = "";
     arryDiv.innerHTML = "";
-    var xc = coloursContainer.getElementsByTagName("li").length; 
-    html += "<table id ='bypassme'><tr><th colspan = "+ xc+1 + " style='text-align:left;padding: 16px;'>Brand Colours Matrix WACG 2.0 level " + wacgTxt +" Text Size</th></tr><tr><th class='txt-90' rowspan = " + xc+1 +" >background</th></tr><tr><th colspan = "+ xc+1 + " >Font</th></tr>";
-    for (i = 0 ; i <= xc-1 ; i++){
-            var cc = document.getElementById("color-"+ i);
-            var cc0 = cc.getElementsByTagName("input")[0].value;
-            arr.push(cc0);
+    var items = coloursContainer.getElementsByTagName("li");
+    for (var i = 0; i < items.length; i++){
+        arr.push(items[i].getElementsByTagName("input")[0].value.replace("#", ""));
+    }
+    var cols = arr.length + 2;
+    html += "<table id='bypassme'>";
+    html += "<tr><th colspan='" + cols + "' style='text-align:left;padding: 16px;'>Brand Colours Matrix WCAG level " + wacgTxt + " Text Size</th></tr>";
+    html += "<tr><th colspan='2' class='axisHead'></th><th colspan='" + arr.length + "' class='axisHead'>Font</th></tr>";
+    // colour swatch row + hex labels for font colours
+    html += "<tr style='height:10px; padding:0px;'><td colspan='2' style='height:10px;'></td>";
+    for (var a = 0; a < arr.length; a++){
+        html += "<td style='min-width:10px; height:10px; padding:0px; background-color:#" + arr[a] + "!important'></td>";
+    }
+    html += "</tr><tr><td colspan='2' class='txt-label'>Background</td>";
+    for (var b = 0; b < arr.length; b++){
+        html += "<td class='boldCell-bottom'>" + arr[b] + "</td>";
+    }
+    html += "</tr>";
+    // one row per background colour
+    for (var g = 0; g < arr.length; g++){
+        html += "<tr><td style='min-width:10px; padding:10px; width:10px; background-color:#" + arr[g] + "!important'></td><td class='boldCell-right'>" + arr[g] + "</td>";
+        for (var f = 0; f < arr.length; f++){
+            compair(arr[g], arr[f]);
         }
-    for(g = 0; g < arr.length; g++){
-        if (g == 0){
-                html += "<tr style='height:10px; padding:0px; min-width:10px;'><td colspan='2' style='height:10px;'></td>"; 
-                for (yz = 0; yz < arr.length; yz++){
-                html += "<td style='min-width:10px; height:10px; padding:0px; background-color:#"+ arr[yz] +"!important'></td>";        
-                }
-                html += "<tr><td colspan='2'></td>";    
-                for (y = 0; y < arr.length; y++){
-                html += "<td class='boldCell-bottom'>" + arr[y] + "</td>";      
-            }
-          html += "</tr>";
-        }
-        
-        if (arr.length > g > 0 ){
-                html += "<tr><td style='min-width:10px; padding:10px ; width:10px; background-color:#"+ arr[g] +"!important'></td><td class='boldCell-right'>" + arr[g] + "</td>";  
-                for (x = 0; x < arr.length; x++){
-                compair(arr[g], arr, x);
-                }
-                html += "</tr>";
-        }else{
-            html += "</table>";
-        }   
-    }        
+        html += "</tr>";
+    }
+    html += "</table>";
     arryDiv.innerHTML = html;
 }
-//---Check Colurs Ratio---//
-function compair(arrX, arr){
-        calculateRatio(arrX, arr[x])
-
-        if(result == 'PASS'){
-
-            html += "<td style='background-color:#" 
-            + arrX + 
-            "!important; color:#" 
-            + arr[x] + "!important;'>PASS</td>";
-        }
-        else{
-            html += "<td></td>";
-        }
+//---Check Colours Ratio---//
+function compair(bg, fg){
+    var ratio = calculateRatio(bg, fg);
+    if (bg !== fg && ratio >= wacgVar){
+        html += "<td title='" + ratio.toFixed(2) + ":1' style='background-color:#" + bg + "!important; color:#" + fg + "!important;'>PASS<br><small>" + ratio.toFixed(2) + ":1</small></td>";
+    } else {
+        html += "<td></td>";
     }
+}
 //---Convert Table to Image---//  
 function saveAs(){
     var table= document.getElementById("bypassme");
@@ -196,7 +186,7 @@ function saveAs(){
 
         .then(function (dataUrl) {
         var link = document.createElement('a');
-        link.download = 'my-image-name.jpeg';
+        link.download = 'wcag-contrast-matrix-' + wacgTxt.toLowerCase().replace(' ', '-') + '.jpg';
         link.href = dataUrl;
         link.click();      
         });

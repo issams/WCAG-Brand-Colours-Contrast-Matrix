@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>WCAG Brand Colours</title>
 	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
 	<link href="style.css" rel="stylesheet" type="text/css">
@@ -11,9 +13,9 @@
 			<div class="col col-sm-4 sideCol d-print-none">
 				<h1>WCAG Brand Colours Contrast Matrix</h1>
 				<p>Use this tool to generate colours matrix contrast analysis for your brand. Select WCAG Level and add your Brand Colours.</p>
-					<button onclick="myFunction()" class="btn btn-success btn-sm mainBtn">Add</button>
-					<button onclick="CheckFunc()" class="btn btn-primary btn-sm mainBtn">Check</button>
-					<button id="cmd" class="btn btn-warning btn-sm mainBtn">Download</button>
+					<button type="button" onclick="myFunction()" class="btn btn-success btn-sm mainBtn">Add</button>
+					<button type="button" onclick="CheckFunc()" class="btn btn-primary btn-sm mainBtn">Check</button>
+					<button type="button" id="cmd" class="btn btn-warning btn-sm mainBtn">Download</button>
 				    <div id="editor"></div>
 
 					<div class="form-group">
@@ -31,11 +33,11 @@
 				<ul id="container">	
 					<li id="color-0">
 						<input class="jscolor" value="#000000">
-						<button class="removeBtn btn btn-danger" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
+						<button type="button" aria-label="Remove colour" class="removeBtn btn btn-danger" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
 					</li>
 					<li id="color-1">
 						<input class="jscolor" value="#ffffff">
-						<button class="removeBtn btn btn-danger	" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
+						<button type="button" aria-label="Remove colour" class="removeBtn btn btn-danger" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
 					</li>
 				</ul>
 			</div>	
@@ -45,10 +47,7 @@
 		</div>
 </div>
 <script src="js/jscolor.js"></script>
-<script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.min.js" integrity="sha384-wfSDF2E50Y2D1uUdj0O3uMBJnjuUD4Ih7YwaYd1iqfktj0Uod8GCExl3Og8ifwB6" crossorigin="anonymous"></script>
-<script type="text/javascript" src="js/script.js"></script>
-<script  src="js/dom-to-image-more.js" />	
-<script type="text/javascript" src="http://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+<script src="js/dom-to-image-more.js"></script>
+<script src="js/script.js"></script>
 </body>
-<html>
+</html>

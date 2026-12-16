@@ -144,3 +144,21 @@ body{
 			size:A3 landscape;
 			align-content: center; 
 		}
+
+		.txt-label{
+			font-weight: bold;
+			text-align: right;
+			vertical-align: bottom;
+		}
+		td small{
+			font-size: 10px;
+			text-transform: none;
+		}
+		.axisHead{
+			height: auto;
+			padding: 8px;
+		}
+		td.txt-label{
+			text-transform: none;
+			padding-right: 12px;
+		}
