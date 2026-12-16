@@ -187,8 +187,7 @@ function render(){
         + "<span>" + badge({label:"AAA",tone:"aaa"}) + " 7:1 and up</span>"
         + "<span>" + badge({label:"AA",tone:"aa"}) + " 4.5:1 and up</span>"
         + "<span>" + badge({label:"AA Large",tone:"large"}) + " 3:1 and up</span>"
-        + "<span>" + badge({label:"Fail",tone:"fail"}) + " under 3:1</span>"
-        + (view === "matrix" ? "<span class='mx-legend-note'>Faded cells don't meet " + level.label + ".</span>" : "")
+        + (view === "matrix" ? "<span class='mx-legend-note'>Empty cells don't meet " + level.label + ".</span>" : "")
         + "</div>";
     out += "</div>";
 
@@ -215,7 +214,12 @@ function matrixHtml(colours){
             var ratio = calculateRatio(fg, bg);
             var meets = ratio >= level.min;
             var tip = fg + " text on " + bg + " · " + ratio.toFixed(2) + ":1 · " + describe(ratio);
-            h += "<td class='mx-cell" + (meets ? "" : " mx-miss") + "' data-row='" + r + "' data-col='" + c + "' data-tip='" + tip + "' style='background:#" + bg + ";color:#" + fg + "'>"
+            if (!meets){
+                // failing pairs stay empty: only passing values are shown
+                h += "<td class='mx-cell mx-miss' data-row='" + r + "' data-col='" + c + "'><span class='sr-only'>Doesn't meet " + level.label + "</span></td>";
+                return;
+            }
+            h += "<td class='mx-cell' data-row='" + r + "' data-col='" + c + "' data-tip='" + tip + "' style='background:#" + bg + ";color:#" + fg + "'>"
                + "<div class='mx-inner'><span class='mx-sample'>Aa</span><span class='mx-ratio'>" + ratio.toFixed(2) + ":1</span>" + badge(grade(ratio)) + "</div></td>";
         });
         h += "</tr>";
