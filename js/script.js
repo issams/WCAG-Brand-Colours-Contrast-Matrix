@@ -62,6 +62,9 @@ function colourItems(){
 }
 // New colour goes after the last colour, before the Add tile
 function myFunction() {
+    addColour(null, true);
+}
+function addColour(hex, openPicker) {
     var item = document.createElement("li");
     var rem = document.createElement("button");
     var input = document.createElement('input');
@@ -75,10 +78,12 @@ function myFunction() {
     item.appendChild(rem);
     coloursContainer.insertBefore(item, addItem);
     var picker = new jscolor(input);
-    picker.fromHSV(0, 0, 50);
+    if (hex) picker.fromString(hex); else picker.fromHSV(0, 0, 50);
     refreshColours();
-    input.focus();
-    picker.show();
+    if (openPicker){
+        input.focus();
+        picker.show();
+    }
 }
 function myRemove(el){
     el.parentElement.remove();
@@ -99,9 +104,12 @@ function refreshColours(){
 
 //---Messages in the side panel---//
 var messageBox = document.getElementById("editor");
-function showMessage(text){
-    messageBox.className = "alert-danger";
+var messageTimer = null;
+function showMessage(text, kind){
+    clearTimeout(messageTimer);
+    messageBox.className = kind === "success" ? "alert-success" : "alert-danger";
     messageBox.textContent = text;
+    if (kind === "success") messageTimer = setTimeout(clearMessage, 4000);
 }
 function clearMessage(){
     messageBox.removeAttribute("class");
@@ -177,6 +185,8 @@ function render(){
 
     tooltip.classList.remove("is-on");
     arryDiv.innerHTML = out;
+    // keep the address bar in step, so it can be shared as it is
+    try { history.replaceState(null, "", shareUrl()); } catch (e) {}
     if (view === "matrix") bindHover();
 }
 
@@ -312,3 +322,156 @@ function saveAs(){
         showMessage("Couldn't create the image. Try again, or use your browser's print to PDF.");
     });
 }
+
+//---Share link: the colours live in the URL---//
+function shareUrl(){
+    var url = location.origin + location.pathname;
+    if (!lastColours) return url;
+    return url + "?colours=" + lastColours.join(",") + (view === "list" ? "&view=list" : "");
+}
+function copyText(text){
+    if (navigator.clipboard && window.isSecureContext){
+        return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(resolve, reject){
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) {}
+        ta.remove();
+        ok ? resolve() : reject();
+    });
+}
+function needMatrix(){
+    if (!lastColours){
+        showMessage("Press Check contrast first, then share or export.");
+        return false;
+    }
+    return true;
+}
+function copyShareLink(){
+    if (!needMatrix()) return;
+    var url = shareUrl();
+    copyText(url).then(function(){
+        showMessage("Link copied. Anyone who opens it sees this matrix.", "success");
+    }, function(){
+        window.prompt("Copy this link:", url);
+    });
+}
+
+//---Developer export---//
+function passingPairs(){
+    var list = [];
+    for (var i = 0; i < lastColours.length; i++){
+        for (var j = i + 1; j < lastColours.length; j++){
+            var r = calculateRatio(lastColours[i], lastColours[j]);
+            if (r >= MIN_PASS) list.push({ a: lastColours[i], b: lastColours[j], ratio: r });
+        }
+    }
+    return list.sort(function(x, y){ return y.ratio - x.ratio; });
+}
+function useFor(ratio){
+    return ratio >= 4.5 ? "Any text" : "Large text (18pt / 14pt bold) and UI only";
+}
+function downloadJson(){
+    closeDevMenu();
+    if (!needMatrix()) return;
+    var pairs = [];
+    passingPairs().forEach(function(p){
+        [[p.a, p.b], [p.b, p.a]].forEach(function(d){
+            pairs.push({
+                text: "#" + d[0],
+                background: "#" + d[1],
+                ratio: p.ratio,
+                grade: grade(p.ratio).label,
+                passes: {
+                    aa: p.ratio >= 4.5,
+                    aaLarge: p.ratio >= 3,
+                    aaa: p.ratio >= 7,
+                    aaaLarge: p.ratio >= 4.5
+                }
+            });
+        });
+    });
+    var data = {
+        name: "Brand colours contrast",
+        standard: "WCAG 2.2",
+        generated: new Date().toISOString(),
+        shareUrl: shareUrl(),
+        minimumRatio: MIN_PASS,
+        colours: lastColours.map(function(c){ return "#" + c; }),
+        pairs: pairs
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    var link = document.createElement("a");
+    link.download = "wcag-contrast-pairs.json";
+    link.href = URL.createObjectURL(blob);
+    link.click();
+    setTimeout(function(){ URL.revokeObjectURL(link.href); }, 1000);
+    showMessage("JSON downloaded with " + pairs.length + " text and background combinations.", "success");
+}
+function copyMarkdown(){
+    closeDevMenu();
+    if (!needMatrix()) return;
+    var rows = passingPairs();
+    var md = "## Brand colour contrast (WCAG 2.2)\n\n"
+        + "Live matrix: " + shareUrl() + "\n\n"
+        + "| Colour A | Colour B | Ratio | Grade | Use for |\n"
+        + "|---|---|---|---|---|\n";
+    rows.forEach(function(p){
+        md += "| `#" + p.a + "` | `#" + p.b + "` | " + p.ratio.toFixed(2) + ":1 | " + grade(p.ratio).label + " | " + useFor(p.ratio) + " |\n";
+    });
+    if (!rows.length) md += "| – | – | – | – | No pairs reach 3:1 |\n";
+    md += "\nPairs work either way round: either colour can be the text.\n";
+    copyText(md).then(function(){
+        showMessage("Markdown table copied with " + rows.length + " pairs.", "success");
+    }, function(){
+        window.prompt("Copy this Markdown:", md);
+    });
+}
+var devBtn = document.getElementById("devBtn");
+var devMenu = document.getElementById("devMenu");
+function toggleDevMenu(){
+    if (devMenu.hidden){
+        devMenu.hidden = false;
+        devBtn.setAttribute("aria-expanded", "true");
+        devMenu.querySelector("button").focus();
+    } else {
+        closeDevMenu();
+    }
+}
+function closeDevMenu(){
+    devMenu.hidden = true;
+    devBtn.setAttribute("aria-expanded", "false");
+}
+document.addEventListener("click", function(e){
+    if (!devMenu.hidden && !e.target.closest(".menu-wrap")) closeDevMenu();
+});
+document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !devMenu.hidden){
+        closeDevMenu();
+        devBtn.focus();
+    }
+});
+
+//---Open a shared link: ?colours=1B1F27,FFFFFF&view=list---//
+(function loadFromUrl(){
+    var params = new URLSearchParams(location.search);
+    var raw = params.get("colours") || params.get("colors");
+    if (!raw) return;
+    var colours = [], seen = {};
+    raw.split(/[,\s]+/).forEach(function(v){
+        var hex = normaliseHex(v);
+        if (hex && !seen[hex]) { seen[hex] = true; colours.push(hex); }
+    });
+    if (colours.length < 2) return;
+    colourItems().forEach(function(item){ item.remove(); });
+    colours.forEach(function(hex){ addColour(hex, false); });
+    if (params.get("view") === "list") setView("list");
+    CheckFunc();
+})();
