@@ -78,6 +78,7 @@ function addColour(hex, openPicker) {
     item.appendChild(rem);
     coloursContainer.insertBefore(item, addItem);
     var picker = new jscolor(input);
+    input._picker = picker;
     if (hex) picker.fromString(hex); else picker.fromHSV(0, 0, 50);
     refreshColours();
     if (openPicker){
@@ -457,6 +458,131 @@ document.addEventListener("keydown", function(e){
         closeDevMenu();
         devBtn.focus();
     }
+});
+
+//---Bulk add: paste many hex codes at once---//
+var MAX_COLOURS = 30;
+// Finds 6-digit codes (with or without #) and 3-digit codes written with #
+function parseHexList(text){
+    var found = [], seen = {}, m;
+    var re = /#([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])|(?:^|[^0-9a-z#])([0-9a-f]{6})(?![0-9a-z])/gi;
+    text = String(text);
+    // a list made only of codes and separators can use any form
+    var pureList = /^[\s,;|#0-9a-f]*$/i.test(text);
+    while ((m = re.exec(text))){
+        var bare = m[2];
+        // in other text, skip bare words like "decade" or "facade"
+        if (bare && !pureList && !/\d/.test(bare) && bare !== bare.toUpperCase()) continue;
+        var hex = normaliseHex(m[1] || m[2]);
+        if (hex && !seen[hex]) { seen[hex] = true; found.push(hex); }
+    }
+    return found;
+}
+function currentHexes(){
+    var list = [];
+    colourItems().forEach(function(item){
+        var hex = normaliseHex(item.querySelector("input").value);
+        if (hex) list.push(hex);
+    });
+    return list;
+}
+function setInputHex(input, hex){
+    var picker = input.jscolor || input._picker;
+    if (picker) picker.fromString(hex); else input.value = hex;
+}
+// Adds the colours (or replaces the list), then builds the matrix
+function bulkAdd(list, replace){
+    if (replace){
+        colourItems().forEach(function(item){ item.remove(); });
+    }
+    var existing = {};
+    currentHexes().forEach(function(h){ existing[h] = true; });
+    var added = 0, dupes = 0, overflow = 0;
+    list.forEach(function(hex){
+        if (existing[hex]) { dupes++; return; }
+        if (colourItems().length >= MAX_COLOURS) { overflow++; return; }
+        existing[hex] = true;
+        addColour(hex, false);
+        added++;
+    });
+    refreshColours();
+    var note = "Added " + added + (added === 1 ? " colour" : " colours");
+    if (dupes) note += ", skipped " + dupes + " already in the list";
+    if (overflow) note += ", " + overflow + " over the " + MAX_COLOURS + "-colour limit";
+    if (colourItems().length >= 2) CheckFunc();
+    showMessage(note + ".", added ? "success" : undefined);
+    return added;
+}
+
+var bulkPanel = document.getElementById("bulkPanel");
+var bulkInput = document.getElementById("bulkInput");
+var bulkPreview = document.getElementById("bulkPreview");
+var bulkToggle = document.getElementById("bulkToggle");
+function toggleBulk(force){
+    var open = typeof force === "boolean" ? force : bulkPanel.hidden;
+    bulkPanel.hidden = !open;
+    bulkToggle.setAttribute("aria-expanded", open);
+    if (open) bulkInput.focus();
+}
+function updateBulkPreview(){
+    var list = parseHexList(bulkInput.value);
+    if (!bulkInput.value.trim()){
+        bulkPreview.textContent = "Separate with commas, spaces or new lines.";
+        return;
+    }
+    if (!list.length){
+        bulkPreview.textContent = "No hex codes found yet. Use 6 digits, like 1F4FD6.";
+        return;
+    }
+    var dots = list.slice(0, 16).map(function(h){
+        return "<span class='mx-dot' title='#" + h + "' style='background:#" + h + "'></span>";
+    }).join("");
+    bulkPreview.innerHTML = "<span class='bulk-dots'>" + dots + (list.length > 16 ? "<span class='bulk-more'>+" + (list.length - 16) + "</span>" : "") + "</span>"
+        + "<span>" + list.length + (list.length === 1 ? " colour" : " colours") + " found</span>";
+}
+bulkInput.addEventListener("input", updateBulkPreview);
+bulkInput.addEventListener("keydown", function(e){
+    if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); applyBulk(false); }
+});
+function applyBulk(replace){
+    var list = parseHexList(bulkInput.value);
+    if (!list.length){
+        showMessage("No hex codes found. Use 6 digits, like 1F4FD6.");
+        bulkInput.focus();
+        return;
+    }
+    if (replace && list.length < 2){
+        showMessage("Paste at least 2 colours to replace the list.");
+        return;
+    }
+    bulkAdd(list, replace);
+    bulkInput.value = "";
+    updateBulkPreview();
+    toggleBulk(false);
+}
+
+// Pasting several codes into a colour field fills it and adds the rest
+coloursContainer.addEventListener("paste", function(e){
+    var input = e.target.closest("li.colour-item input");
+    if (!input) return;
+    var list = parseHexList((e.clipboardData || window.clipboardData).getData("text"));
+    if (list.length < 2) return;
+    e.preventDefault();
+    var first = list.shift();
+    var dupeOfOther = currentHexes().filter(function(h){ return h === first; }).length > 0
+        && normaliseHex(input.value) !== first;
+    if (!dupeOfOther) setInputHex(input, first); else list.unshift(first);
+    input.blur();
+    bulkAdd(list, false);
+});
+// Pasting codes anywhere else on the page adds them too
+document.addEventListener("paste", function(e){
+    var t = e.target;
+    if (t.closest && t.closest("input, textarea, [contenteditable]")) return;
+    var list = parseHexList((e.clipboardData || window.clipboardData).getData("text"));
+    if (!list.length) return;
+    e.preventDefault();
+    bulkAdd(list, false);
 });
 
 //---Open a shared link: ?colours=1B1F27,FFFFFF&view=list---//

@@ -11,7 +11,7 @@
 		<aside class="sidebar d-print-none">
 			<header class="intro">
 				<h1>WCAG Brand Colours Contrast Matrix</h1>
-				<p>Add your brand colours and check them. The matrix shows every pairing that passes WCAG, graded AAA, AA or AA Large.</p>
+				<p>Add your brand colours, or paste a whole list of hex codes, and check them. The matrix shows every pairing that passes WCAG, graded AAA, AA or AA Large.</p>
 			</header>
 
 
@@ -35,6 +35,19 @@
 						</button>
 					</li>
 				</ul>
+				<button type="button" id="bulkToggle" class="link-btn" aria-expanded="false" aria-controls="bulkPanel" onclick="toggleBulk()">
+					<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5h5M5 2.5H3.5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-10a1 1 0 0 0-1-1H11M5.5 7h5M5.5 10h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+					Paste a list of colours
+				</button>
+				<div id="bulkPanel" class="bulk" hidden>
+					<label for="bulkInput" class="sr-only">Hex codes to add</label>
+					<textarea id="bulkInput" rows="4" spellcheck="false" placeholder="#1B1F27, #FFFFFF&#10;1F4FD6  F2B705"></textarea>
+					<div class="bulk-preview" id="bulkPreview" aria-live="polite">Separate with commas, spaces or new lines.</div>
+					<div class="bulk-actions">
+						<button type="button" class="btn btn-secondary btn-sm" onclick="applyBulk(true)">Replace all</button>
+						<button type="button" class="btn btn-primary btn-sm" onclick="applyBulk(false)">Add colours</button>
+					</div>
+				</div>
 			</div>
 
 			<div class="actions">
