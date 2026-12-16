@@ -566,7 +566,7 @@ coloursContainer.addEventListener("paste", function(e){
     var input = e.target.closest("li.colour-item input");
     if (!input) return;
     var list = parseHexList((e.clipboardData || window.clipboardData).getData("text"));
-    if (list.length < 2) return;
+    if (list.length < 2) return;   // a single code pastes as normal
     e.preventDefault();
     var first = list.shift();
     var dupeOfOther = currentHexes().filter(function(h){ return h === first; }).length > 0
@@ -575,7 +575,25 @@ coloursContainer.addEventListener("paste", function(e){
     input.blur();
     bulkAdd(list, false);
 });
-// Pasting codes anywhere else on the page adds them too
+// Cmd/Ctrl+V on the page (not in a field): open the paste box first so the
+// paste lands in it. Safari sends no paste event when nothing is focused.
+var pasteShortcut = false;
+document.addEventListener("keydown", function(e){
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || String(e.key).toLowerCase() !== "v") return;
+    var t = e.target;
+    if (t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
+    pasteShortcut = true;
+    toggleBulk(true);   // focuses the textarea before the paste happens
+});
+bulkInput.addEventListener("paste", function(){
+    if (!pasteShortcut) return;
+    pasteShortcut = false;
+    setTimeout(function(){
+        updateBulkPreview();
+        if (parseHexList(bulkInput.value).length) applyBulk(false);
+    }, 0);
+});
+// Fallback: a paste event that still reaches the page (e.g. Edit > Paste)
 document.addEventListener("paste", function(e){
     var t = e.target;
     if (t.closest && t.closest("input, textarea, [contenteditable]")) return;
