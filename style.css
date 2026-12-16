@@ -27,7 +27,7 @@ button, select, input{ font: inherit; color: inherit; }
 /* ---------- layout ---------- */
 .app{
 	display: grid;
-	grid-template-columns: minmax(300px, 360px) 1fr;
+	grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
 	min-height: 100vh;
 }
 .sidebar{
@@ -50,6 +50,11 @@ button, select, input{ font: inherit; color: inherit; }
 }
 .content-head{
 	flex: none;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 12px;
 	padding: 24px 40px 16px;
 	border-bottom: 1px solid var(--border);
 	background: var(--bg);
@@ -180,13 +185,13 @@ button, select, input{ font: inherit; color: inherit; }
 	animation: toast-in .18s ease-out;
 }
 @keyframes toast-in{ from{ opacity: 0; transform: translateY(6px); } to{ opacity: 1; transform: none; } }
-.btn-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.btn-row .btn{ width: 100%; }
+.export-bar{ display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.btn-sm{ height: 36px; padding: 0 12px; font-size: 13px; gap: 6px; }
 .menu-wrap{ position: relative; }
 .menu{
 	position: absolute;
 	right: 0;
-	bottom: calc(100% + 6px);
+	top: calc(100% + 6px);
 	width: 250px;
 	background: var(--surface);
 	border: 1px solid var(--border);
@@ -451,9 +456,9 @@ table.mx{
 
 /* ---------- small screens ---------- */
 @media (max-width: 760px){
-	.app{ grid-template-columns: 1fr; }
+	.app{ grid-template-columns: minmax(0, 1fr); }
 	.sidebar{ height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
-	.content{ height: auto; overflow: visible; }
+	.content{ height: auto; overflow: visible; min-width: 0; }
 	.content-head{ padding: 16px; }
 	.results{ overflow-x: auto; --pad-top: 20px; padding: var(--pad-top) 16px 32px; }
 	.mx-card{ min-width: 0; padding: 16px; }
