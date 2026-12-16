@@ -155,12 +155,6 @@ function render(){
     var today = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 
     var out = "";
-    // view switch (not part of the exported image)
-    out += "<div class='mx-toolbar d-print-none' role='group' aria-label='View'>"
-        + "<button type='button' class='seg" + (view === "matrix" ? " is-on" : "") + "' aria-pressed='" + (view === "matrix") + "' onclick='setView(\"matrix\")'>Matrix</button>"
-        + "<button type='button' class='seg" + (view === "list" ? " is-on" : "") + "' aria-pressed='" + (view === "list") + "' onclick='setView(\"list\")'>Accessible pairs</button>"
-        + "</div>";
-
     out += "<div id='matrixCard' class='mx-card'>";
     // summary header
     out += "<div class='mx-top'>"
@@ -239,8 +233,15 @@ function listHtml(pairs){
     return h;
 }
 
+// Tabs at the top switch between the matrix and the list of accessible pairs
 function setView(v){
     view = v;
+    [["matrix", "tab-matrix"], ["list", "tab-list"]].forEach(function(t){
+        var btn = document.getElementById(t[1]);
+        var on = t[0] === v;
+        btn.classList.toggle("is-on", on);
+        btn.setAttribute("aria-selected", on);
+    });
     if (lastColours) render();
 }
 

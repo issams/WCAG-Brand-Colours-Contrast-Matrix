@@ -48,10 +48,16 @@
 		</aside>
 
 		<main class="content d-print-block">
-			<div id="arrayHere" class="d-print-block">
+			<div class="content-head d-print-none">
+				<div class="mx-toolbar" role="tablist" aria-label="Results view">
+					<button type="button" role="tab" id="tab-matrix" class="seg is-on" aria-selected="true" aria-controls="arrayHere" onclick="setView('matrix')">Matrix</button>
+					<button type="button" role="tab" id="tab-list" class="seg" aria-selected="false" aria-controls="arrayHere" onclick="setView('list')">Accessible pairs</button>
+				</div>
+			</div>
+			<div id="arrayHere" class="results d-print-block" role="tabpanel">
 				<div class="empty-state">
 					<div class="empty-swatches" aria-hidden="true"><span></span><span></span><span></span></div>
-					<p>Add your brand colours and press <strong>Check contrast</strong> to build the matrix.</p>
+					<p>Add your brand colours and press <strong>Check contrast</strong> to see the results here.</p>
 				</div>
 			</div>
 		</main>

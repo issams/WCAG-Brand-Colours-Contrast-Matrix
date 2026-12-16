@@ -44,8 +44,22 @@ button, select, input{ font: inherit; color: inherit; }
 }
 .content{
 	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.content-head{
+	flex: none;
+	padding: 24px 40px 16px;
+	border-bottom: 1px solid var(--border);
+	background: var(--bg);
+}
+.results{
+	flex: 1;
+	min-height: 0;
 	overflow: auto;
-	padding: 40px;
+	--pad-top: 28px;
+	padding: var(--pad-top) 40px 40px;
 }
 .intro h1{
 	font-size: 22px;
@@ -167,7 +181,8 @@ button, select, input{ font: inherit; color: inherit; }
 
 /* ---------- empty state ---------- */
 .empty-state{
-	height: calc(100vh - 80px);
+	height: 100%;
+	min-height: 240px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -196,7 +211,6 @@ button, select, input{ font: inherit; color: inherit; }
 	gap: 2px;
 	background: #e7e9ed;
 	border-radius: 9px;
-	margin-bottom: 16px;
 }
 .seg{
 	border: none;
@@ -258,7 +272,7 @@ table.mx{
 }
 .mx thead th{
 	position: sticky;
-	top: 0;
+	top: calc(var(--pad-top, 0px) * -1);
 	z-index: 2;
 	background: #f7f8fa;
 	padding: 10px 8px;
@@ -390,7 +404,9 @@ table.mx{
 @media (max-width: 760px){
 	.app{ grid-template-columns: 1fr; }
 	.sidebar{ height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
-	.content{ height: auto; padding: 24px 16px; overflow-x: auto; }
+	.content{ height: auto; overflow: visible; }
+	.content-head{ padding: 16px; }
+	.results{ overflow-x: auto; --pad-top: 20px; padding: var(--pad-top) 16px 32px; }
 	.mx-card{ min-width: 0; padding: 16px; }
 	.mx-top{ flex-direction: column; gap: 12px; }
 	.empty-state{ height: 240px; }
@@ -400,7 +416,8 @@ table.mx{
 @media print{
 	.d-print-none{ display: none !important; }
 	.app{ display: block; }
-	.content{ height: auto; overflow: visible; padding: 0; }
+	.content{ display: block; height: auto; overflow: visible; padding: 0; }
+	.results{ overflow: visible; padding: 0; }
 	.d-print-block{
 		color-adjust: exact;
 		-webkit-print-color-adjust: exact;
