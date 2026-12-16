@@ -4,48 +4,69 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>WCAG Brand Colours</title>
-	<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
 	<link href="style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
-	<div class="container-fluid d-print-block">
-		<div class="row d-print-block">
-			<div class="col col-sm-4 sideCol d-print-none">
+	<div class="app">
+		<aside class="sidebar d-print-none">
+			<header class="intro">
 				<h1>WCAG Brand Colours Contrast Matrix</h1>
-				<p>Use this tool to generate colours matrix contrast analysis for your brand. Select WCAG Level and add your Brand Colours.</p>
-					<button type="button" onclick="myFunction()" class="btn btn-success btn-sm mainBtn">Add</button>
-					<button type="button" onclick="CheckFunc()" class="btn btn-primary btn-sm mainBtn">Check</button>
-					<button type="button" id="cmd" class="btn btn-warning btn-sm mainBtn">Download</button>
-				    <div id="editor"></div>
+				<p>Generate a contrast matrix for your brand colours. Pick a WCAG level, add your colours, then check.</p>
+			</header>
 
-					<div class="form-group">
-						<label for="wacgLevel">Select WCAG Level:</label>
-						<select id="wacgLevel" class="form-control">
-						  <option value="aaLevel-sm">Level AA - Normal Text</option>
-						  <option value="aaLevel-lg">Level AA - Large Text</option>
-						  <option value="aaaLevel-sm">Level AAA - Normal Text</option>
-						  <option value="aaaLevel-lg">Level AAA - Large Text</option>
-						</select>
-					</div>
-					
-	
-	
-				<ul id="container">	
-					<li id="color-0">
-						<input class="jscolor" value="#000000">
-						<button type="button" aria-label="Remove colour" class="removeBtn btn btn-danger" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
+			<div class="field">
+				<label for="wacgLevel">WCAG level</label>
+				<div class="select-wrap">
+					<select id="wacgLevel">
+						<option value="aaLevel-sm">AA · Normal text (4.5:1)</option>
+						<option value="aaLevel-lg">AA · Large text (3:1)</option>
+						<option value="aaaLevel-sm">AAA · Normal text (7:1)</option>
+						<option value="aaaLevel-lg">AAA · Large text (4.5:1)</option>
+					</select>
+				</div>
+			</div>
+
+			<div class="field">
+				<div class="field-head">
+					<span class="label">Brand colours</span>
+					<span class="count" id="colourCount">2 colours</span>
+				</div>
+				<ul id="container" class="colour-grid">
+					<li id="color-0" class="colour-item">
+						<input class="jscolor" value="#000000" aria-label="Colour 1 hex value">
+						<button type="button" aria-label="Remove colour" class="removeBtn" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
 					</li>
-					<li id="color-1">
-						<input class="jscolor" value="#ffffff">
-						<button type="button" aria-label="Remove colour" class="removeBtn btn btn-danger" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
+					<li id="color-1" class="colour-item">
+						<input class="jscolor" value="#ffffff" aria-label="Colour 2 hex value">
+						<button type="button" aria-label="Remove colour" class="removeBtn" onclick="myRemove(this)"><span aria-hidden="true">&times;</span></button>
+					</li>
+					<li class="add-item">
+						<button type="button" id="addBtn" class="add-tile" onclick="myFunction()">
+							<span class="plus" aria-hidden="true">+</span> Add colour
+						</button>
 					</li>
 				</ul>
-			</div>	
-			<div class="col col-sm-8 contentCol d-print-block">
-				<div id="arrayHere" class="d-print-block"></div>
-			</div>	
-		</div>
-</div>
+			</div>
+
+			<div class="actions">
+				<button type="button" onclick="CheckFunc()" class="btn btn-primary">Check contrast</button>
+				<button type="button" id="cmd" class="btn btn-secondary">
+					<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					Download image
+				</button>
+			</div>
+			<div id="editor" role="alert"></div>
+		</aside>
+
+		<main class="content d-print-block">
+			<div id="arrayHere" class="d-print-block">
+				<div class="empty-state">
+					<div class="empty-swatches" aria-hidden="true"><span></span><span></span><span></span></div>
+					<p>Add your brand colours and press <strong>Check contrast</strong> to build the matrix.</p>
+				</div>
+			</div>
+		</main>
+	</div>
 <script src="js/jscolor.js"></script>
 <script src="js/dom-to-image-more.js"></script>
 <script src="js/script.js"></script>

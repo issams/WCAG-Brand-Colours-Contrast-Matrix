@@ -67,72 +67,63 @@ function calculateRatio(cl1, cl2) {
   return ratio;
 }
 
-//----check----//   
-var x = 2;
-var dd = 2; 
+//----check----//
 var html;
 var arryDiv = document.getElementById("arrayHere");
 var printBtn = document.getElementById('cmd');
 printBtn.addEventListener('click', saveAs);
 var coloursContainer = document.getElementById('container');
-//---Add Colours Functions---//
+var addItem = coloursContainer.querySelector('.add-item');
+
+function colourItems(){
+    return coloursContainer.querySelectorAll('li.colour-item');
+}
+//---Add Colours Functions: new colour goes after the last colour, before the Add tile---//
 function myFunction() {
-    var divInp =document.createElement("li");
+    var item = document.createElement("li");
     var rem = document.createElement("button");
-    var input = document.createElement('INPUT')
-    var picker = new jscolor(input);
-        picker.fromHSV(0, 0, 0);   
+    var input = document.createElement('input');
+    item.setAttribute("class", "colour-item");
     rem.setAttribute("type", "button");
     rem.setAttribute("aria-label", "Remove colour");
-    rem.setAttribute("class", "removeBtn btn btn-danger");
+    rem.setAttribute("class", "removeBtn");
     rem.setAttribute("onclick", "myRemove(this)");
-    divInp.setAttribute("id", "color-"+x);
     rem.innerHTML = "<span aria-hidden='true'>&times;</span>";
-    divInp.appendChild(input);
-    divInp.appendChild(rem);
-    coloursContainer.appendChild(divInp);
-    x = x+1;
-    dd++;
-    hideBtn(dd);
-    return x;
+    item.appendChild(input);
+    item.appendChild(rem);
+    coloursContainer.insertBefore(item, addItem);
+    var picker = new jscolor(input);
+    picker.fromHSV(0, 0, 50);
+    refreshColours();
+    input.focus();
+    picker.show();
 }
 //---Remove Colours Functions---//
 function myRemove(el){
-    var xc = coloursContainer.getElementsByTagName("li").length; 
-    var element = el.parentElement;
-     element.remove();
-     x = x-1;
-    
-    for ( i = xc-2; i >= 0 ; i--){
-        var elA =i +1;
-        var elB ="color-" + i;
-        var xcLi = coloursContainer.getElementsByTagName("li")[i];
-        xcLi.setAttribute("id", elB);
-    }
-    dd--;
-    hideBtn(dd);
-    return x;
-    }
-//---Hide Remove Colours Button when there is 2 colours only---//   
-function hideBtn(dd){
-    var rmHideBtn = document.querySelectorAll(".removeBtn");
-    if (dd === 2){
-    rmHideBtn.forEach(function(div) {
-     div.setAttribute("style", "display:none");
-        });
-    }else{
-
-        rmHideBtn.forEach(function(div) {
-     div.setAttribute("style", "display:block");
-        });
-    }
+    el.parentElement.remove();
+    refreshColours();
+}
+//---Renumber ids, labels and count; hide remove buttons when only 2 colours are left---//
+function refreshColours(){
+    var items = colourItems();
+    items.forEach(function(item, i){
+        item.setAttribute("id", "color-" + i);
+        item.querySelector("input").setAttribute("aria-label", "Colour " + (i + 1) + " hex value");
+    });
+    document.querySelectorAll(".removeBtn").forEach(function(btn){
+        btn.style.display = items.length <= 2 ? "none" : "block";
+    });
+    document.getElementById("colourCount").textContent = items.length + " colours";
 }
 //---Check and create Colours Matrix---//
 function CheckFunc(){
     var arr = [];
     html = "";
     arryDiv.innerHTML = "";
-    var items = coloursContainer.getElementsByTagName("li");
+    var warning = document.getElementById("editor");
+    warning.innerHTML = "";
+    warning.removeAttribute("class");
+    var items = colourItems();
     for (var i = 0; i < items.length; i++){
         arr.push(items[i].getElementsByTagName("input")[0].value.replace("#", ""));
     }
@@ -176,11 +167,12 @@ function saveAs(){
     var noTable = document.getElementById("editor");
     if (table == null){
         noTable.setAttribute("class", "alert alert-danger");
-        noTable.innerHTML = "No Colour Matrix was Generated! Please check the color contrast first";
+        noTable.innerHTML = "No matrix yet. Press Check contrast first, then download.";
     }else{
         var tableWidth = table.offsetWidth;
         noTable.innerHTML ="";
         noTable.classList.remove("alert", "alert-danger");
+        noTable.removeAttribute("class");
          
         domtoimage.toJpeg(document.getElementById('bypassme'),{ quality: 0.95,bgcolor:'#ffffff', width: tableWidth})
 
