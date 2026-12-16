@@ -1,19 +1,7 @@
 /* WCAG Brand Colours Contrast Matrix */
 
-//---WCAG level---//
-var LEVELS = {
-    "aaLevel-sm":  { min: 4.5, label: "AA normal text",  short: "AA" },
-    "aaLevel-lg":  { min: 3,   label: "AA large text",   short: "AA Large" },
-    "aaaLevel-sm": { min: 7,   label: "AAA normal text", short: "AAA" },
-    "aaaLevel-lg": { min: 4.5, label: "AAA large text",  short: "AAA Large" }
-};
-var level = LEVELS["aaLevel-sm"];
-var levelSelect = document.getElementById("wacgLevel");
-levelSelect.addEventListener("change", wLevelFunction);
-function wLevelFunction(){
-    level = LEVELS[levelSelect.value];
-    if (lastColours) render();   // refresh an existing matrix straight away
-}
+//---Pass threshold: 3:1 is the lowest WCAG pass (AA large text)---//
+var MIN_PASS = 3;
 
 //---Colour maths---//
 // function from https://stackoverflow.com/a/5624139/3695983
@@ -154,12 +142,14 @@ function badge(g){
 
 function render(){
     var colours = lastColours;
-    var pairs = [], passCount = 0;
+    var pairs = [], passCount = 0, tally = {};
     for (var i = 0; i < colours.length; i++){
         for (var j = i + 1; j < colours.length; j++){
             var r = calculateRatio(colours[i], colours[j]);
             pairs.push({ a: colours[i], b: colours[j], ratio: r });
-            if (r >= level.min) passCount++;
+            if (r >= MIN_PASS) passCount++;
+            var t = grade(r).tone;
+            tally[t] = (tally[t] || 0) + 1;
         }
     }
     var today = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
@@ -175,9 +165,9 @@ function render(){
     // summary header
     out += "<div class='mx-top'>"
         + "<div><h2 class='mx-title'>" + (view === "matrix" ? "Brand colours contrast matrix" : "Accessible colour pairs") + "</h2>"
-        + "<p class='mx-sub'>WCAG 2.2 · " + level.label + " (" + level.min + ":1) · " + today + "</p></div>"
+        + "<p class='mx-sub'>WCAG 2.2 · " + (tally.aaa || 0) + " AAA · " + (tally.aa || 0) + " AA · " + (tally.large || 0) + " AA Large · " + today + "</p></div>"
         + "<div class='mx-stat'><div class='mx-stat-num'>" + passCount + " of " + pairs.length + "</div>"
-        + "<div class='mx-stat-label'>pairs pass " + level.short + "</div></div>"
+        + "<div class='mx-stat-label'>pairs pass WCAG</div></div>"
         + "</div>";
 
     out += view === "matrix" ? matrixHtml(colours) : listHtml(pairs);
@@ -187,7 +177,7 @@ function render(){
         + "<span>" + badge({label:"AAA",tone:"aaa"}) + " 7:1 and up</span>"
         + "<span>" + badge({label:"AA",tone:"aa"}) + " 4.5:1 and up</span>"
         + "<span>" + badge({label:"AA Large",tone:"large"}) + " 3:1 and up</span>"
-        + (view === "matrix" ? "<span class='mx-legend-note'>Empty cells don't meet " + level.label + ".</span>" : "")
+        + (view === "matrix" ? "<span class='mx-legend-note'>Empty cells are under 3:1 and fail every level.</span>" : "")
         + "</div>";
     out += "</div>";
 
@@ -212,11 +202,11 @@ function matrixHtml(colours){
                 return;
             }
             var ratio = calculateRatio(fg, bg);
-            var meets = ratio >= level.min;
+            var meets = ratio >= MIN_PASS;
             var tip = fg + " text on " + bg + " · " + ratio.toFixed(2) + ":1 · " + describe(ratio);
             if (!meets){
                 // failing pairs stay empty: only passing values are shown
-                h += "<td class='mx-cell mx-miss' data-row='" + r + "' data-col='" + c + "'><span class='sr-only'>Doesn't meet " + level.label + "</span></td>";
+                h += "<td class='mx-cell mx-miss' data-row='" + r + "' data-col='" + c + "'><span class='sr-only'>Fails WCAG</span></td>";
                 return;
             }
             h += "<td class='mx-cell' data-row='" + r + "' data-col='" + c + "' data-tip='" + tip + "' style='background:#" + bg + ";color:#" + fg + "'>"
@@ -228,12 +218,12 @@ function matrixHtml(colours){
     return h;
 }
 
-// Pairs that meet the chosen level, best first
+// Pairs that pass WCAG, best first
 function listHtml(pairs){
-    var ok = pairs.filter(function(p){ return p.ratio >= level.min; })
+    var ok = pairs.filter(function(p){ return p.ratio >= MIN_PASS; })
                   .sort(function(x, y){ return y.ratio - x.ratio; });
     if (!ok.length){
-        return "<p class='mx-empty'>No pairs meet " + level.label + ". Try a lower level or adjust your colours.</p>";
+        return "<p class='mx-empty'>No pairs reach 3:1. Try adding a darker or lighter colour.</p>";
     }
     var h = "<ul class='mx-list'>";
     ok.forEach(function(p){
@@ -313,7 +303,7 @@ function saveAs(){
     }).then(function (dataUrl) {
         card.classList.remove("is-exporting");
         var link = document.createElement('a');
-        link.download = 'wcag-contrast-' + (view === "list" ? "pairs" : "matrix") + '-' + level.short.toLowerCase().replace(' ', '-') + '.png';
+        link.download = 'wcag-contrast-' + (view === "list" ? "pairs" : "matrix") + '.png';
         link.href = dataUrl;
         link.click();
     }).catch(function(){
